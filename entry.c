@@ -49,10 +49,18 @@ static void create_directories(const char *path, int path_len,
 		 */
 		if (mkdir(buf, 0777)) {
 			if (errno == EEXIST && state->force &&
-			    !unlink_or_warn(buf) && !mkdir(buf, 0777))
+			    !unlink_or_warn(buf) && !mkdir(buf, 0777)) {
+				invalidate_lstat_cache();
 				continue;
+			}
 			die_errno("cannot create directory at '%s'", buf);
 		}
+
+		/*
+		 * Invalidate the lstat cache so that subsequent
+		 * has_dirs_only_path() calls see the just-created directory.
+		 */
+		invalidate_lstat_cache();
 	}
 	free(buf);
 }
@@ -323,7 +331,7 @@ static int write_entry(struct cache_entry *ce, char *path, struct conv_attrs *ca
 				       state->istate->repo : the_repository) || to_tempfile)
 			goto write_file_entry;
 
-		ret = symlink(new_blob, path);
+		ret = create_symlink(state->istate, new_blob, path);
 		free(new_blob);
 		if (ret)
 			return error_errno("unable to create symlink %s", path);
