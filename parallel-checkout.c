@@ -400,7 +400,7 @@ void write_pc_item(struct parallel_checkout_item *pc_item,
 	 * file we just wrote. Without this, the cached parent directory
 	 * listing may not yet include the new file entry.
 	 */
-	flush_fscache();
+	invalidate_lstat_cache();
 
 	if (state->refresh_cache && !fstat_done && lstat(path.buf, &pc_item->st) < 0) {
 		error_errno("unable to stat just-written file '%s'",  path.buf);
