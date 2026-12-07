@@ -6,7 +6,8 @@
 	contents in the work tree match the contents in the
 	index.  This option defaults to `true`.  Note that this
 	affects only `git diff` Porcelain, and not lower level
-	`diff` commands such as `git diff-files`.
+	`diff` commands such as `git diff-files`.  The refresh is an
+	optional operation, so `--no-optional-locks` skips it.
 
 `diff.dirstat`::
 ifdef::git-diff[]
