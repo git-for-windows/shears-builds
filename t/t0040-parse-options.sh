@@ -23,9 +23,10 @@ usage: test-tool parse-options <options>
     -i, --[no-]integer <n>
                           get a integer
     --[no-]i16 <n>        get a 16 bit integer
-    -j <n>                get a integer, too
+    -J <n>                get a integer, too
     -u, --unsigned <n>    get an unsigned integer
     --u16 <n>             get a 16 bit unsigned integer
+    -j, --[no-]jobs <n>   get a number of jobs
     --[no-]set23          set integer to 23
     --mode1               set integer to 1 (cmdmode option)
     --mode2               set integer to 2 (cmdmode option)
@@ -160,12 +161,50 @@ test_expect_success 'OPT_UNSIGNED() 3giga' '
 	check unsigned: 3221225472 -u 3g
 '
 
+test_expect_success 'OPT__JOBS() simple' '
+	check jobs: 8 --jobs=8
+'
+
+test_expect_success 'OPT__JOBS() short' '
+	check jobs: 3 -j 3
+'
+
+test_expect_success 'OPT__JOBS() zero' '
+	check jobs: 0 --jobs=0
+'
+
+test_expect_success 'OPT__JOBS() rejects a unit suffix' '
+	test_must_fail test-tool parse-options --jobs=2k >out 2>err &&
+	test_grep "invalid value for ${SQ}--jobs${SQ}: ${SQ}2k${SQ}" err &&
+	test_must_be_empty out
+'
+
+test_expect_success 'OPT__JOBS() negated' '
+	check jobs: 1 --jobs=8 --no-jobs
+'
+
+test_expect_success 'OPT__JOBS() rejects a negative value' '
+	test_must_fail test-tool parse-options --jobs=-1 >out 2>err &&
+	test_grep "${SQ}--jobs${SQ} cannot be negative" err &&
+	test_must_be_empty out
+'
+
+test_expect_success 'OPT__JOBS() rejects a value that is not an int' '
+	test_must_fail test-tool parse-options --jobs=abc >out 2>err &&
+	test_grep "invalid value for ${SQ}--jobs${SQ}: ${SQ}abc${SQ}" err &&
+	test_must_be_empty out &&
+	test_must_fail test-tool parse-options --jobs=3000000000 >out 2>err &&
+	test_grep "invalid value for ${SQ}--jobs${SQ}: ${SQ}3000000000${SQ}" err &&
+	test_must_be_empty out
+'
+
 cat >expect <<\EOF
 boolean: 2
 integer: 1729
 i16: 0
 unsigned: 16384
 u16: 0
+jobs: 0
 timestamp: 0
 string: 123
 abbrev: 7
@@ -188,6 +227,7 @@ integer: 1729
 i16: 9000
 unsigned: 16384
 u16: 32768
+jobs: 0
 timestamp: 0
 string: 321
 abbrev: 10
@@ -213,6 +253,7 @@ test_expect_success 'abbreviate to something longer than SHA1 length' '
 	i16: 0
 	unsigned: 0
 	u16: 0
+	jobs: 0
 	timestamp: 0
 	string: (not set)
 	abbrev: 100
@@ -289,6 +330,7 @@ integer: 13
 i16: 0
 unsigned: 0
 u16: 0
+jobs: 0
 timestamp: 0
 string: 123
 abbrev: 7
@@ -302,7 +344,7 @@ arg 02: --boolean
 EOF
 
 test_expect_success 'intermingled arguments' '
-	test-tool parse-options a1 --string 123 b1 --boolean -j 13 -- --boolean \
+	test-tool parse-options a1 --string 123 b1 --boolean -J 13 -- --boolean \
 		>output 2>output.err &&
 	test_must_be_empty output.err &&
 	test_cmp expect output
@@ -314,6 +356,7 @@ integer: 2
 i16: 0
 unsigned: 0
 u16: 0
+jobs: 0
 timestamp: 0
 string: (not set)
 abbrev: 7
@@ -383,6 +426,7 @@ integer: 4
 i16: 0
 unsigned: 0
 u16: 0
+jobs: 0
 timestamp: 0
 string: (not set)
 abbrev: 7
@@ -410,6 +454,7 @@ integer: 23
 i16: 0
 unsigned: 0
 u16: 0
+jobs: 0
 timestamp: 0
 string: (not set)
 abbrev: 7
@@ -491,6 +536,7 @@ integer: 0
 i16: 0
 unsigned: 0
 u16: 0
+jobs: 0
 timestamp: 0
 string: (not set)
 abbrev: 7
