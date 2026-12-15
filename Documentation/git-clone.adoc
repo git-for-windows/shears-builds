@@ -373,9 +373,11 @@ repository uses a non-default object storage.
 
 `-j<n>`::
 `--jobs=<n>`::
+`--no-jobs`::
 	The number of submodules fetched at the same time.
 	Defaults to the `submodule.fetchJobs` option.
 	A value of 0 will use some reasonable default.
+	`--no-jobs` is the same as `--jobs=1`.
 
 _<repository>_::
 	The (possibly remote) _<repository>_ to clone from.  See the
