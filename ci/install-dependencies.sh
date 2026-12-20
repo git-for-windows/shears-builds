@@ -9,7 +9,9 @@ begin_group "Install dependencies"
 
 P4WHENCE=https://cdist2.perforce.com/perforce/r23.2
 LFSWHENCE=https://github.com/github/git-lfs/releases/download/v$LINUX_GIT_LFS_VERSION
-JGITWHENCE=https://repo1.maven.org/maven2/org/eclipse/jgit/org.eclipse.jgit.pgm/6.8.0.202311291450-r/org.eclipse.jgit.pgm-6.8.0.202311291450-r.sh
+JGITPATH=maven2/org/eclipse/jgit/org.eclipse.jgit.pgm/6.8.0.202311291450-r/org.eclipse.jgit.pgm-6.8.0.202311291450-r.sh
+JGITMIRROR=https://maven-central.storage-download.googleapis.com/$JGITPATH
+JGITWHENCE=https://repo1.maven.org/$JGITPATH
 CARGO_MSRV_VERSION=0.18.4
 CARGO_MSRV_WHENCE=https://github.com/foresterre/cargo-msrv/releases/download/v$CARGO_MSRV_VERSION/cargo-msrv-x86_64-unknown-linux-musl-v$CARGO_MSRV_VERSION.tgz
 
@@ -105,6 +107,8 @@ ubuntu-*|i386/debian-*|debian-*)
 		echo "$(tput setaf 6)Git-LFS Version$(tput sgr0)"
 		git-lfs version
 
+		wget --quiet "$JGITMIRROR" \
+			--output-document="$CUSTOM_PATH/jgit" ||
 		wget --quiet "$JGITWHENCE" --output-document="$CUSTOM_PATH/jgit"
 		chmod a+x "$CUSTOM_PATH/jgit"
 		echo "$(tput setaf 6)JGit Version$(tput sgr0)"
@@ -118,14 +122,14 @@ macos-*)
 	# brew install gnu-time
 	brew link --force gettext
 
-	mkdir -p "$CUSTOM_PATH"
-	wget -q "$P4WHENCE/bin.macosx12arm64/helix-core-server.tgz"
-	tar -xf helix-core-server.tgz -C "$CUSTOM_PATH" p4 p4d
-	rm helix-core-server.tgz
-	echo "$(tput setaf 6)Perforce Server Version$(tput sgr0)"
-	p4d -V
-	echo "$(tput setaf 6)Perforce Client Version$(tput sgr0)"
-	p4 -V
+	# mkdir -p "$CUSTOM_PATH"
+	# wget -q "$P4WHENCE/bin.macosx12arm64/helix-core-server.tgz"
+	# tar -xf helix-core-server.tgz -C "$CUSTOM_PATH" p4 p4d
+	# rm helix-core-server.tgz
+	# echo "$(tput setaf 6)Perforce Server Version$(tput sgr0)"
+	# p4d -V
+	# echo "$(tput setaf 6)Perforce Client Version$(tput sgr0)"
+	# p4 -V
 
 	case "$jobname" in
 	osx-meson)
