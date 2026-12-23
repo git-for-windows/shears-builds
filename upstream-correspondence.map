@@ -1,0 +1,292 @@
+  1:  d5ca295069d4d150282ccc4d89b59e7c21be2f8b <   -:  ---------------------------------------- unix-socket: avoid leak when initialization fails
+  2:  34d03524ab01672640e798bf90c23090fb98727b <   -:  ---------------------------------------- grep: prevent `^$` false match at end of file
+  3:  ae75a502a06e8e9984ebfc02eb2a9264d963f7a8 <   -:  ---------------------------------------- ci(vs-build): adapt to Visual Studio 2026 default on windows-latest
+  4:  70ded672187459ba6bd47f778855e4d6b24935fd <   -:  ---------------------------------------- vcpkg_install: detect lack of Git
+  5:  46825c6b174323effd17ce5b44f02f6d5cb021fe <   -:  ---------------------------------------- vcpkg_install: add comment regarding slow network connections
+  6:  01b88a97f9774b7bb6ea01b042f6c552749d0e24 <   -:  ---------------------------------------- t5505/t5516: allow running without `.git/branches/` in the templates
+  7:  61be390919e19a861ea5de376ced85fd1858226f <   -:  ---------------------------------------- max_tree_depth: lower it for clang builds in general on Windows
+  8:  ba1f2b47095afe4f1b3acc0386a702f9609f5348 <   -:  ---------------------------------------- vcbuild: install ARM64 dependencies when building ARM64 binaries
+  9:  6ef7f83bdc2b01a4db693b0ecf741b6ae4569ad1 <   -:  ---------------------------------------- t5505/t5516: fix white-space around redirectors
+ 10:  9cdc1d6b6e2994558ab8782db4e74902cb0e954b <   -:  ---------------------------------------- mingw: ignore HOMEDRIVE/HOMEPATH if it points to Windows' system directory
+ 11:  591c8922cbe52be69aaa41b93010197fa98f0a9a <   -:  ---------------------------------------- vcbuild: add an option to install individual 'features'
+ 12:  7659eae5e3c2edcedd9248855efd54f2d0b94694 <   -:  ---------------------------------------- cmake: allow building for Windows/ARM64
+ 13:  24350df0bb602086bb7d900eeb3f8bca8de3b4f7 <   -:  ---------------------------------------- clink.pl: fix libexpatd.lib link error when using MSVC
+ 14:  1aabbba0ffff3129d903963b500c38b25455ecde <   -:  ---------------------------------------- ci(vs-build) also build Windows/ARM64 artifacts
+ 15:  19a18b2e2c900d67e7938f4d353bc5129c7df7e6 <   -:  ---------------------------------------- Makefile: clean up .ilk files when MSVC=1
+ 16:  7bd87f618fe5693a0f311cc90a12841aa7bbf658 <   -:  ---------------------------------------- vcbuild: stop hard-coding OpenSSL as a dependency
+ 17:  d4dba275e742a5d43deaa48c2d4de8cb3bfd9414 <   -:  ---------------------------------------- vcbuild: add support for compiling Windows resource files
+ 18:  db1af8e869a20ea5f032340d28125ef31c8a23a3 <   -:  ---------------------------------------- cmake(): allow setting HOST_CPU for cross-compilation
+ 19:  6568a6bab5c9ecc90d35f151b74be3d896c9aab7 <   -:  ---------------------------------------- config.mak.uname: add git.rc to MSVC builds
+ 20:  be5dcfc354f1dd2cbf10de476425405cefbd02ca <   -:  ---------------------------------------- t9350: point out that refs are not updated correctly
+ 21:  f40a56b919c2a77804ac6d3c2c3113a886207786 <   -:  ---------------------------------------- CMake: default Visual Studio generator has changed
+ 22:  521e858f930218faa8d36a868f2cbc66b346b196 <   -:  ---------------------------------------- clink.pl: ignore no-stack-protector arg on MSVC=1 builds
+ 23:  980bbdb35f64443e0756550bfc1a6bc7e52bfb68 <   -:  ---------------------------------------- MinGW: link as terminal server aware
+ 24:  d4a0547ba871ed99a4054bb91e4dca1efb1d4f77 <   -:  ---------------------------------------- difftool: do not crash on a path rejected by verify_path()
+ 25:  57b8ed16673ad007b4c971358ffdd949dc767ed4 <   -:  ---------------------------------------- transport-helper: add trailing --
+ 26:  e08aecabcabfbe674bf45156dbb32afa0287eadd <   -:  ---------------------------------------- mingw: demonstrate a `git add` issue with NTFS junctions
+ 27:  0bd96db54f767045da123a470b34dbcc6b2dbb24 <   -:  ---------------------------------------- .gitignore: add Visual Studio CMakeSetting.json file
+ 28:  9978f2ecbde9eebb1f0aa371b9338e4d3f7ac302 <   -:  ---------------------------------------- clink.pl: move default linker options for MSVC=1 builds
+ 29:  5bf897495acc93e5069ff88fbe0a10914d8f07e7 <   -:  ---------------------------------------- http: optionally load libcurl lazily
+ 30:  4b7f1756edcefc576b62a634c5d1cdffa2e077a5 <   -:  ---------------------------------------- difftool: avoid memory leak when `run_dir_diff()` fails
+ 31:  aacf01162959298ab8a22ee84fabc5e003be1016 <   -:  ---------------------------------------- ci: bump actions/checkout from 6 to 7
+ 32:  2be3eb9ba825878d2617f30db737e90fdf0f6686 <   -:  ---------------------------------------- remote-helper: check helper status after import/export
+ 33:  988d59f40055d4f87f1e6c126395b19fedfad2ed <   -:  ---------------------------------------- strbuf_realpath(): use platform-dependent API if available
+ 34:  61bfd88b7e60984e572c08661bf8d043b725a11d <   -:  ---------------------------------------- http: use new "best effort" strategy for Secure Channel revoke checking
+ 35:  f01e17fcbeb8eade263265fbd1e3487e426197b6 <   -:  ---------------------------------------- subtree: update `contrib/subtree` `test` target
+ 36:  6abf75ccf2df0d9f85adf437db79600801f84a36 <   -:  ---------------------------------------- CMakeLists: add default "x64-windows" arch for Visual Studio
+ 37:  816bc348a3c0337a9b0b8808a84af51cc0471702 <   -:  ---------------------------------------- setup: properly use "%(prefix)/" when in WSL
+ 38:  5d9750bc4e7ced4c396a2407284366f55909d5f1 <   -:  ---------------------------------------- Add config option `windows.appendAtomically`
+ 39:  48277b3fdc5c1e47f78f06ecdec7e4def48841f9 <   -:  ---------------------------------------- cmake: install headless-git.
+ 40:  da163f08041915c6c96013c18fd8c5a79b704709 <   -:  ---------------------------------------- http: support lazy-loading libcurl also on Windows
+ 41:  dcabcb7f715121d9d39a86ded901df902805b6bc <   -:  ---------------------------------------- difftool: avoid invalid memory access by an atexit handler
+ 42:  09c65c8d22639e4c71687b6a13043f32786cabfd <   -:  ---------------------------------------- bundle-uri: refuse advertised URIs by protocol
+ 43:  d2af79cdd1d452d7d9ad571262befcfabbc10b42 <   -:  ---------------------------------------- ci(coverity): bump actions/cache from 5 to 6
+ 44:  fae1f4d29fdb2ed1f48a944316067918cd34b68a <   -:  ---------------------------------------- Always auto-gc after calling a fast-import transport
+ 45:  326573fb2b8af5d7acbe03be90a57da44de8858d <   -:  ---------------------------------------- mingw: prevent regressions with "drive-less" absolute paths
+ 46:  f49a0f7e4593abf97e64f690d5f7257ff3b29083 <   -:  ---------------------------------------- transport: optionally disable side-band-64k
+ 47:  c9512fd7e4d94bc6df372f3ffbc94734784010f0 <   -:  ---------------------------------------- mingw: fix fatal error working on mapped network drives on Windows
+ 48:  a6b1f76c1f6beec7f2b6e8cc0bc13c6085382836 <   -:  ---------------------------------------- clink.pl: fix MSVC compile script to handle libcurl-d.lib
+ 49:  df673eaac603569fed545b244220d9c3c9975e03 <   -:  ---------------------------------------- mingw: implement a platform-specific `strbuf_realpath()`
+ 50:  a3fa8f684155437e1360fa19975782ed7c933c4a <   -:  ---------------------------------------- t3701: verify that we can add *lots* of files interactively
+ 51:  a971f1bc8b9a81f07be71ebbeb10fd6b2d57f9fc <   -:  ---------------------------------------- commit: accept "scissors" with CR/LF line endings
+ 52:  1a7998f3b8b3dc883d6c4e56cc5ed4115942ac20 <   -:  ---------------------------------------- t0014: fix indentation
+ 53:  7ab1400ea210c43089775a8ac8b26eeaeef8b81d <   -:  ---------------------------------------- git-gui: accommodate for intent-to-add files
+ 54:  70b12915a86b46620a7417dd459ea260fde2bd16 <   -:  ---------------------------------------- mingw: allow for longer paths in `parse_interpreter()`
+ 55:  5074306a9c28c4af64a851e5e6cf5a16db0b1393 <   -:  ---------------------------------------- compat/vcbuild: document preferred way to build in Visual Studio
+ 56:  1f5d17e4fd9b009015e381ab1dcc8c07397b41cd <   -:  ---------------------------------------- http: optionally send SSL client certificate
+ 57:  cc196f1be6fa1134fa0c080baf81922b8b5d553b <   -:  ---------------------------------------- ci: run `contrib/subtree` tests in CI builds
+ 58:  4556c7a7b9e93e6f26517793279369c875af223d <   -:  ---------------------------------------- CMake: show Win32 and Generator_platform build-option values
+ 59:  3bae3218b5b88f3c3aa130c3d703f5c894ba8ddd <   -:  ---------------------------------------- compat/mingw.c: do not warn when failing to get owner
+ 60:  e1058a60e664a8e90c6f60b228bddd9bbc797262 <   -:  ---------------------------------------- mingw: $env:TERM="xterm-256color" for newer OSes
+ 61:  9cee28c28086c7fa22eb1bee6f1afd40dcef7fdf <   -:  ---------------------------------------- winansi: check result and Buffer before using Name
+ 62:  e2970f5a1e38f579c999849f6bc68e898622d50a <   -:  ---------------------------------------- mingw: change core.fsyncObjectFiles = 1 by default
+ 63:  58dba6e9f08e60b60fe9e10228279805eeaa18ce <   -:  ---------------------------------------- Fix Windows version resources
+ 64:  cc4a6d0e6be76e4cb00101f044cbf1aedc959d7d <   -:  ---------------------------------------- status: fix for old-style submodules with commondir
+ 65:  8ae02102352d7a69c1f72a5a2582bb4a3e54f49a <   -:  ---------------------------------------- git.rc: include winuser.h
+ 66:  9d31a42dd5ee14ae3fb6a3779fb665b018652e2d <   -:  ---------------------------------------- revision: create mark_trees_uninteresting_dense()
+ 67:  c9cad445f2e998c0b5454d725541c955af4d85c4 <   -:  ---------------------------------------- survey: stub in new experimental 'git-survey' command
+ 68:  b3dd337f74ea11aeada49b393cf5b4249521a418 <   -:  ---------------------------------------- survey: add command line opts to select references
+ 69:  543ca692fccaee8f40ba29df80839f537ffade85 <   -:  ---------------------------------------- survey: start pretty printing data in table form
+ 70:  8e9f3679a99f367180d2ed91ea7fe4d56caa766b <   -:  ---------------------------------------- survey: add object count summary
+ 71:  aeaeadbe2a2a41c0efa63d110bf0718fa2068c8f <   -:  ---------------------------------------- survey: summarize total sizes by object type
+ 72:  e99270bcee5194f15f303c7fe5a1fc545fe0a6be <   -:  ---------------------------------------- survey: show progress during object walk
+ 73:  c96b061737dddade1d21ef7cb83f9449996bdf6b <   -:  ---------------------------------------- survey: add ability to track prioritized lists
+ 74:  55b045547a1ca5d1bf6938c695f90aa92c20f819 <   -:  ---------------------------------------- survey: add report of "largest" paths
+ 75:  bea6243991486fed8387762dbf77df1d45a81183 <   -:  ---------------------------------------- survey: add --top=<N> option and config
+ 76:  93b6bdf20de89765baa3155fb6dc3ef149fb1d05 <   -:  ---------------------------------------- mingw: Support `git_terminal_prompt` with more terminals
+ 77:  4fe02fcde1f1a8741bbd3d05dc00f968c9a14d0d <   -:  ---------------------------------------- survey: clearly note the experimental nature in the output
+ 78:  ce046cf115bccc1f5d7695cf9918acf158f458a0 <   -:  ---------------------------------------- compat/terminal.c: only use the Windows console if bash 'read -r' fails
+ 79:  a1a55b3f12753758147a93308b2e2d2ce492238c <   -:  ---------------------------------------- repo: split annotated tags out from total tag count in structure
+ 80:  1e4b0cfdaa8e6d955a00bbea9229799ebe9e1774 <   -:  ---------------------------------------- mingw (git_terminal_prompt): do fall back to CONIN$/CONOUT$ method
+ 81:  f6ee35e24ecf4b835beb16da945afb0961e58de5 <   -:  ---------------------------------------- repo: filter the structure scope via --ref-filter=<pattern>
+ 82:  855143602d03fd55d74969fab07855dd0d3fb4f0 <   -:  ---------------------------------------- Win32: symlink: move phantom symlink creation to a separate function
+ 83:  794308e4b8530a7d003e8f053bfb3087fddaf33a <   -:  ---------------------------------------- diff: stop truncating the deflated-binary-diff size on Windows
+ 84:  b18b5f3477aae74589f2ac5fdfcfd96f44440fbb <   -:  ---------------------------------------- repo: report top-N paths by count, disk, and inflated size in structure
+ 85:  0a69f6d7fa4a19353584698087438d7e9eb94cd6 <   -:  ---------------------------------------- mingw: make sure `errno` is set correctly when socket operations fail
+ 86:  56b2947709f8ed57fbfb26211b29e98461890590 <   -:  ---------------------------------------- t5563: verify that NTLM authentication works
+ 87:  649e9136f2946ae8963f2cda3f46870e1df29d37 <   -:  ---------------------------------------- mingw: introduce code to detect whether we're inside a Windows container
+ 88:  6a812ce911696dbf7b5a32af63474c5993d47303 <   -:  ---------------------------------------- Introduce helper to create symlinks that knows about index_state
+ 89:  f8f51fa6762548a04fb40d3d5d12b87b0fc5af3e <   -:  ---------------------------------------- xdiff-interface: widen buffer_is_binary() size parameter to size_t
+ 90:  19060edb7203282dabab6991610312af011ea26b <   -:  ---------------------------------------- t1901: cover the --top option of `git repo structure`
+ 91:  60f164f7723e4203dd35351fb00d766b50af353f <   -:  ---------------------------------------- compat/mingw: handle WSA errors in strerror
+ 92:  a6fb30ffe6b9eb30a7f49d7a2600c3f73b096351 <   -:  ---------------------------------------- http: disallow NTLM authentication by default
+ 93:  9f1927522b049db87f22a26a4eceb69e59340b70 <   -:  ---------------------------------------- mingw: when running in a Windows container, try to rename() harder
+ 94:  c357c681422569999dd6aa760ae372cc43d2e94f <   -:  ---------------------------------------- mingw: allow to specify the symlink type in .gitattributes
+ 95:  6795b634e2a4b034982c6da16a56f1177c7d4225 <   -:  ---------------------------------------- combine-diff: stop truncating combined-diff blob sizes on Windows
+ 96:  d080b45020cca6d74cd75590115818eba161fb4f <   -:  ---------------------------------------- repo: read the `--top` default from `repo.structure.top`
+ 97:  75c5043942ca1cc2b889c3d3e3eec386856eec02 <   -:  ---------------------------------------- compat/mingw: drop outdated comment
+ 98:  2d1b170e4ea8529ea56db73cf0181279d10b4314 <   -:  ---------------------------------------- http: warn if might have failed because of NTLM
+ 99:  e5c858c0ab88b2dee278c062cde25bae798e23b6 <   -:  ---------------------------------------- mingw: move the file_attr_to_st_mode() function definition
+100:  c25264ad449062b94d0851c5cc88ae93c0e20c8a <   -:  ---------------------------------------- Win32: symlink: add test for `symlink` attribute
+101:  4925494479ac9d3e83bfa7d0384491ff9c240fc4 <   -:  ---------------------------------------- diff: widen textconv_object() size out-param to size_t
+102:  7f45175b1e663c533ec4581887728f051d7d7f28 <   -:  ---------------------------------------- tree-walk: drop link_len cast in get_tree_entry_follow_symlinks()
+103:  4b95368ca6f7d1c2850e254ca84090d9d7a949b9 <   -:  ---------------------------------------- http: when loading libcurl lazily, allow for multiple SSL backends
+104:  e488f90d46bf03ea42d32a02164ff5f639ad1b3e <   -:  ---------------------------------------- git-survey: announce the upcoming pivot into `git repo structure`
+105:  f458fd427c3edac6cb070ef8cf9e6b8603f811bb <   -:  ---------------------------------------- t0301: actually test credential-cache on Windows
+106:  3471a92c3ee397bc7f4855312e50306878fe3c9d <   -:  ---------------------------------------- credential: advertise NTLM suppression and allow helpers to re-enable
+107:  d9a2733338196b0cb2b3cf083f433a2434fa0e81 <   -:  ---------------------------------------- mingw: Windows Docker volumes are *not* symbolic links
+108:  e045d950c94cc954f13130cd60d2413e4c74d1ac <   -:  ---------------------------------------- clean: do not traverse mount points
+109:  f50a0dc5173bf5d3d56aa95e450757ced68ce1fc <   -:  ---------------------------------------- pack-bitmap: stop truncating blob sizes used by --filter=blob:limit
+110:  a6d7fc9443bd6efbaecfba55c5553d8daa2e1275 <   -:  ---------------------------------------- diffcore: widen struct diff_filespec.size to size_t
+111:  6146c3ede68b04d1040c9e33e1338a35ecb4fda8 <   -:  ---------------------------------------- pack-objects: drop the two tree-walk casts in the preferred-base path
+112:  47e936725ead4681fd1e98cb2d1006fccfdf51b3 <   -:  ---------------------------------------- mingw: do load libcurl dynamically by default
+113:  e1f3cacf88ded92b5efa0b5a531ca34df3e28905 <   -:  ---------------------------------------- Add a GitHub workflow to verify that Git/Scalar work in Nano Server
+114:  f98adcb98ee760d55b28af8d71b0c7ae88deccf4 <   -:  ---------------------------------------- mingw: suggest `windows.appendAtomically` in more cases
+115:  e6617f34c2f8984f5afbdf36ab26e47ded1a4d8a <   -:  ---------------------------------------- win32: use native ANSI sequence processing, if possible
+116:  406403bce1ae64952440a4f43bdce4f68254ecd9 <   -:  ---------------------------------------- common-main.c: fflush stdout buffer upon exit
+117:  a9d0323d8e8007fa2b2955f096a62056445a489a <   -:  ---------------------------------------- t5601/t7406(mingw): do run tests with symlink support
+118:  948a10d93765ebaa883553eddbb477ac3b3fae46 <   -:  ---------------------------------------- Fallback to AppData if XDG_CONFIG_HOME is unset
+119:  067729e3689290557ab5d9fbdefe7ad2209be35f <   -:  ---------------------------------------- survey: turn into a thin shim over `git repo structure`
+120:  7e5ffb94f7ad3d5700401178a99dcd67a2c42141 <   -:  ---------------------------------------- credential-cache: handle ECONNREFUSED gracefully
+121:  d46f73250d64f1bb2a2e26aeceff24f234b17e6b <   -:  ---------------------------------------- reftable: do make sure to use custom allocators
+122:  0deb50b6e3a487084daf4b0fe81f8555c0b241c8 <   -:  ---------------------------------------- check-whitespace: avoid alerts about upstream commits
+123:  a70190d4c951b75a5c425818f14dc0b88d833b1b <   -:  ---------------------------------------- t/t5571-prep-push-hook.sh: Add test with writing to stderr
+124:  a133b639f9fabcf148a3eeffc05a80a9703bc3ed <   -:  ---------------------------------------- dir: do not traverse mount points
+125:  6f6f8734ac9af04fab221daee1c247bdae6a9b10 <   -:  ---------------------------------------- win32: thread-utils: handle multi-socket systems
+126:  4e526e567bcfd2ac2a7f10ed54933f20b1996130 <   -:  ---------------------------------------- t5563: add tests for http.emptyAuth with Negotiate
+127:  a45f02d8a57af82052fa9b1d6fb46e0f12243376 <   -:  ---------------------------------------- entry: flush fscache after creating directories and writing files
+128:  4d589070478d0aacdb4f5805a8dd9383f3e2c7e2 <   -:  ---------------------------------------- ci(macos): skip the `git p4` tests
+129:  a9eaf4e2aa9422c89c29b017eb5d7770c1f3e505 <   -:  ---------------------------------------- mingw: work around rename() failing on a read-only file
+130:  2517b5d79e55448a844d16785b567f9b6c8bb693 <   -:  ---------------------------------------- clean: remove mount points when possible
+131:  f385b075b162442a6cdb7711954633c025f2faa3 <   -:  ---------------------------------------- mingw: optionally enable wsl compability file mode bits
+132:  35df08a691994988a4563a8db1730e85a0677a81 <   -:  ---------------------------------------- Refuse to follow invalid paths in `.git` files
+133:  15ccd48d8e0db1804521e0d6311438b610147c2b <   -:  ---------------------------------------- commit: widen the commit-buffer API to size_t
+134:  307987281930394824f7194d7bafbc6726a42e66 <   -:  ---------------------------------------- blame: widen find_line_starts() len parameter to size_t
+135:  53709c1e6d74de300fba2c68725272b26d6febe2 <   -:  ---------------------------------------- grep: widen struct grep_source.size and grep_buffer() to size_t
+136:  b09fab6d38742e3ec33104bced7a0e31ecfd4355 <   -:  ---------------------------------------- fast-export: drop the export_blob() size cast and widen anonymize_blob()
+137:  22d63439133513afb6313ffc57031e4e7bcfcf94 <   -:  ---------------------------------------- repo: drop the inflated-size cast in count_objects()
+138:  c581766f2c79cb63f7c2e1c17024e3aa0f6c2123 <   -:  ---------------------------------------- unpack-objects: widen the size-passing infrastructure to size_t
+139:  60442a4fbbc825949b7076987aacf0630154c7bc <   -:  ---------------------------------------- pack-objects: drop cast_size_t_to_ulong shims in get_delta()
+140:  90ce31759ded099753bb6b8340b7f4e3fe424d94 <   -:  ---------------------------------------- pack-objects: drop cast_size_t_to_ulong shims in try_delta()
+141:  579bbc1d663a541db49fc184f90b3229abb78e4a <   -:  ---------------------------------------- pack-objects: drop the last size shim in write_no_reuse_object()
+142:  f7cffffc7a41e56377b3d64f296420eeaf504674 <   -:  ---------------------------------------- blame: widen struct blame_scoreboard.final_buf_size to size_t
+143:  edb9c090e245365f7ea0c0c2024775da6ec5c05d <   -:  ---------------------------------------- fast-import: drop the six size casts in the object-read paths
+144:  2fb4d135b05ebf7459c52f96933ffd7b860b6698 <   -:  ---------------------------------------- t/helper/test-pack-deltas: drop the delta_size cast in write_ref_delta()
+145:  fdbd2b9e7217ecad656b5fd73ea8304c049b6af1 <   -:  ---------------------------------------- Drop the `cast_size_t_to_ulong()` helper
+146:  3ba856b04ef2dbd053237fcac8683bc4035c219f <   -:  ---------------------------------------- t: add an expensive test to verify that 4GB+ blobs can be staged/read
+147:  49de9f65f0b3c420c8fce41672022a555cd48f43 <   -:  ---------------------------------------- object-file: use size_t for object size in check_object_signature()
+148:  a8cc7c182c0492a62b33d71306d06ee6a900f49c <   -:  ---------------------------------------- coverity: skip building with Rust, for now
+149:  69c64b2d65f8c47f2e48eda20f3272a2559eadb8 <   -:  ---------------------------------------- Win32: make FILETIME conversion functions public
+150:  b9cfe3022ccff27b9084236dace118e3afa92d20 <   -:  ---------------------------------------- Win32: dirent.c: Move opendir down
+151:  3621009cdb1f77a83fd5de23519629d12107f970 <   -:  ---------------------------------------- mingw: make the dirent implementation pluggable
+152:  f1fc1ed63ef96081e3fd2df1982421ee1d5f4317 <   -:  ---------------------------------------- Win32: make the lstat implementation pluggable
+153:  d4125f6991fd6eb961351643d2fde00e755ff30a <   -:  ---------------------------------------- mingw: add infrastructure for read-only file system level caches
+154:  9117bc0a2a479fe9439331bf609ae117accac1cc <   -:  ---------------------------------------- mingw: add a cache below mingw's lstat and dirent implementations
+155:  b4e7904c0f556f7adce03f5efad558ef80289c7d <   -:  ---------------------------------------- fscache: load directories only once
+156:  dcd55491de8fdae3649cc00c3c5d2798f0b1002f <   -:  ---------------------------------------- git-gui--askyesno: fix funny text wrapping
+157:  2b42f9f92766b289c1a4f15bdc23e431c8d37d93 <   -:  ---------------------------------------- fscache: add key for GIT_TRACE_FSCACHE
+158:  96cbcee31464a58e56dce21a7fc405772fcb6e2b <   -:  ---------------------------------------- git-gui--askyesno (mingw): use Git for Windows' icon, if available
+159:  8fbff72f86a959337981ddec7f82c9ccc1714ed3 <   -:  ---------------------------------------- fscache: remember not-found directories
+160:  9f8dc626836e2c38511d1550941eb8a5f13f2143 <   -:  ---------------------------------------- fscache: add a test for the dir-not-found optimization
+161:  88ef1271cb56575a883b54eb92d8e054db993967 <   -:  ---------------------------------------- add: use preload-index and fscache for performance
+162:  aadcef59b312dcd0c83a76daaf2fd30203843683 <   -:  ---------------------------------------- dir.c: make add_excludes aware of fscache during status
+163:  803dc283633af971e50f2ecc4b4ef2a2967ada77 <   -:  ---------------------------------------- fscache: make fscache_enabled() public
+164:  369dc875e21f691a7ecb8085a6f21ecd2095cdde <   -:  ---------------------------------------- dir.c: regression fix for add_excludes with fscache
+165:  d96a029a8e3bcbd6efee169a8399847c2d56d53b <   -:  ---------------------------------------- fetch-pack.c: enable fscache for stats under .git/objects
+166:  b61490bf0a3a71ec06e761cf31f7eb783d9b7d81 <   -:  ---------------------------------------- checkout.c: enable fscache for checkout again
+167:  92ae09ae3afeb80c31f632a63270f31417f5fe22 <   -:  ---------------------------------------- Enable the filesystem cache (fscache) in refresh_index().
+168:  32e7980c75842e799011c7accb3edfbd0ba39a12 <   -:  ---------------------------------------- fscache: use FindFirstFileExW to avoid retrieving the short name
+169:  82347b3c8ebecf4235c0d17b7281f0f822010ce5 <   -:  ---------------------------------------- fscache: add GIT_TEST_FSCACHE support
+170:  566eb7efb4a746f1177a7b9d0361e77f5abb0eb3 <   -:  ---------------------------------------- fscache: add fscache hit statistics
+171:  73d7d8bacc70f452e5a08b3e84582acbba323077 <   -:  ---------------------------------------- unpack-trees: enable fscache for sparse-checkout
+172:  2dd72e4055818a62b27439e5bce728e8ec0521d1 <   -:  ---------------------------------------- status: disable and free fscache at the end of the status command
+173:  a3e832130cf91b40ddc69425e1ceb83cc1d11f7d <   -:  ---------------------------------------- mem_pool: add GIT_TRACE_MEMPOOL support
+174:  7685d724b71909f47c4a6fcb242fec22d9f61a6c <   -:  ---------------------------------------- fscache: fscache takes an initial size
+175:  86ca582b1f4031c1b37ac700801e70f719971018 <   -:  ---------------------------------------- fscache: update fscache to be thread specific instead of global
+176:  a7b2887fcd910a952a409911d18a545cc9eb25cf <   -:  ---------------------------------------- fscache: teach fscache to use mempool
+177:  f75cd73093e3891578300a0f4e85f19586cb5934 <   -:  ---------------------------------------- fscache: make fscache_enable() thread safe
+178:  7af2c74596c5dc5522b92c151a093a61f45bada7 <   -:  ---------------------------------------- fscache: teach fscache to use NtQueryDirectoryFile
+179:  54af0ef463d4ec19785835b9b63ba864ae59c661 <   -:  ---------------------------------------- fscache: remember the reparse tag for each entry
+180:  5f2c58b2e527ccc0013cb1e4332ebaba98d1c885 <   -:  ---------------------------------------- fscache: Windows Docker volumes are *not* symbolic links
+181:  259964a8840ba2cd224078536dba22d4c4e5a663 <   -:  ---------------------------------------- fscache: optionally enable wsl compability file mode bits
+182:  2588a723d4ba1263fc2ed0064e2347cdbcf977b0 <   -:  ---------------------------------------- fscache: implement an FSCache-aware is_mount_point()
+183:  a856ba785e8758a7d801e54a70cf04d23cddb113 <   -:  ---------------------------------------- clean: make use of FSCache
+184:  56abf5940ee82b90c7a33046d654124d51b84b0b <   -:  ---------------------------------------- compat/poll: do not collect more handles than the wait supports
+185:  bfb97631206d5980a37c100e04d5a7d5feb890b2 <   -:  ---------------------------------------- parallel-checkout: limit worker count to what poll() can wait on
+186:  2f8a480bebe69e94795a6a546eb5c6d8107876d5 <   -:  ---------------------------------------- run-command: limit concurrent children to what poll() can wait on
+187:  1c33b87f21a849f2c8bbb373cbd4f81a51d6c4e6 <   -:  ---------------------------------------- pack-objects (mingw): demonstrate a segmentation fault with large deltas
+188:  e97767c10a0f43204f4fb237a2ba38732a8eeb84 <   -:  ---------------------------------------- mingw: support long paths
+189:  5d8f38d95e03a57812dce083418db74087b7cc90 <   -:  ---------------------------------------- win32(long path support): leave drive-less absolute paths intact
+190:  36d798eec8dea6b9d4156c76a8271cf34cb6ab9b <   -:  ---------------------------------------- compat/fsmonitor/fsm-*-win32: support long paths
+191:  babf94efaee3e2c8df8ed7d5f9118eb96d0a20e3 <   -:  ---------------------------------------- clean: suggest using `core.longPaths` if paths are too long to remove
+192:  82b4390979955398a9f7931f5f690aea943579cc <   -:  ---------------------------------------- mingw: explicitly specify with which cmd to prefix the cmdline
+193:  7b08d8b0b85d6f7f7c29cd8d12c516e70df1d7ab <   -:  ---------------------------------------- mingw: when path_lookup() failed, try BusyBox
+194:  ea7d91aea1d37668058cff0a4b8937f638ae8354 <   -:  ---------------------------------------- test-tool: learn to act as a drop-in replacement for `iconv`
+195:  eb8c12ca74bfe9b6b1ca3feb42c6f32cf58f8036 <   -:  ---------------------------------------- tests(mingw): if `iconv` is unavailable, use `test-helper --iconv`
+196:  7a17ef848a06866a64bbc527e2c19d633cf45efa <   -:  ---------------------------------------- gitattributes: mark .png files as binary
+197:  06afdf60a3ab4eb88e5fd2b85b505dccc84f752c <   -:  ---------------------------------------- tests: move test PNGs into t/lib-diff/
+198:  4065dd6e851001dfbcdfd25383316a28e09863ee <   -:  ---------------------------------------- tests: only override sort & find if there are usable ones in /usr/bin/
+199:  b72eae87f103b1cd92a9afb20cb27b0323cc55de <   -:  ---------------------------------------- tests: use the correct path separator with BusyBox
+200:  d1743ae9cd72cb867ca62bdfba0bed8e0c4072ff <   -:  ---------------------------------------- mingw: only use Bash-ism `builtin pwd -W` when available
+201:  57ddae26169a158bec6ed28b493ad447d333d24a <   -:  ---------------------------------------- tests (mingw): remove Bash-specific pwd option
+202:  19308f276f6a95fc48005e5d2754985d6a4110fd <   -:  ---------------------------------------- test-lib: add BUSYBOX prerequisite
+203:  b3862bc691c6def492429498581149926c683694 <   -:  ---------------------------------------- t5003: use binary file from t/lib-diff/
+204:  f6ba3920fdda7cc07bb35ac2174cb98f6a7ec967 <   -:  ---------------------------------------- t5532: workaround for BusyBox on Windows
+205:  e59ccb90d90c6395b518f7629f7fc429400c268a <   -:  ---------------------------------------- t5605: special-case hardlink test for BusyBox-w32
+206:  50cd12b5cdb1277085a5860ab1da581faad73085 <   -:  ---------------------------------------- t5813: allow for $PWD to be a Windows path
+207:  e853e2b19c8877886546874ab615e2c5ee5c0175 <   -:  ---------------------------------------- t9200: skip tests when $PWD contains a colon
+208:  d65b43c282d2ac38b9c04dfe319fc8596f27de66 <   -:  ---------------------------------------- Describe Git for Windows' architecture
+209:  3b1d3108425e21d1b5587bfcafe2cbfea0d21162 <   -:  ---------------------------------------- Add an AGENTS.md file to help with AI-assisted debugging/development
+210:  dfaeb5cd00e58301803f291d7bb75a9e33340585 <   -:  ---------------------------------------- Modify the Code of Conduct for Git for Windows
+211:  a6a32d259d15a2f27ea01dced03d0620046e6e27 <   -:  ---------------------------------------- CONTRIBUTING.md: add guide for first-time contributors
+212:  3a6e526c54bc3ca68246d5db08e5f807a106ad9a <   -:  ---------------------------------------- README.md: Add a Windows-specific preamble
+213:  d7a848bf18a3732456dbd1fa24769c72addf0703 <   -:  ---------------------------------------- Add a GitHub workflow to monitor component updates
+214:  04b46ae84d831a019cd1a9e1c7a3f9c8a363d717 <   -:  ---------------------------------------- Partially un-revert "editor: save and reset terminal after calling EDITOR"
+215:  82d0b0a79bca9e24d8e648a35f6af4205b16c4df <   -:  ---------------------------------------- Add an issue template
+216:  be58f9c24e1c401018295558636b6c3b6c3567ea <   -:  ---------------------------------------- reset: reinstate support for the deprecated --stdin option
+217:  425bed7aa7034ecb75e99140d1719e5ce3b4eda1 <   -:  ---------------------------------------- fsmonitor: reintroduce core.useBuiltinFSMonitor
+218:  ca5da4d0483afc92495aed6826aeefc4c0e1304a <   -:  ---------------------------------------- dependabot: help keeping GitHub Actions versions up to date
+219:  f4592b151352daad1b8fc2b585631ff286b67b32 <   -:  ---------------------------------------- Modify the GitHub Pull Request template (to reflect Git for Windows)
+220:  217d25f9ea7a75da8203b8d23ac54e42ce87a13e <   -:  ---------------------------------------- SECURITY.md: document Git for Windows' policies
+221:  0d198338b4aca239120911ad2ec27d4417cf5351 <   -:  ---------------------------------------- ci: only run the expensive tests in the Windows tests for now
+222:  8260ba47616d5261cb08af6d2831134cb0a9973c <   -:  ---------------------------------------- mingw: let `access()` handle `nul` whether lower-case or not
+223:  ab4fb74d4c06b4e3f2632a9eae6046fbf306cc9c <   -:  ---------------------------------------- difftool: honor core.symlinks on Windows
+224:  eb861c63019a5ffa39147f2a4ed72d5b7ff4a105 <   -:  ---------------------------------------- ci: bump actions/setup-python from 6 to 7
+225:  3b9af59b1a6b495c4720a83d74dae737db8f90ef <   -:  ---------------------------------------- difftool: honor the platform default for symlink support
+226:  a62e96819890572a95f3afbd0798fedbc6b294d7 <   -:  ---------------------------------------- ci(dockerized): really do show the result of failing tests again
+227:  36b6f744d92a2239d6cb837799b4d1eda610cd63 <   -:  ---------------------------------------- perf: exercise phantom resolution through a directory symlink
+228:  6c30d4195512548e8b399d366777029aceb45e97 <   -:  ---------------------------------------- fixup! mingw: allow `git.exe` to be used instead of the "Git wrapper"
+229:  a6e9850e80badb135168513137e41f59304e03ba <   -:  ---------------------------------------- mingw: distinguish dangling symlinks from missing paths
+230:  9bb3657dcbd7685fe3c6321b760b913ecb09e3e6 <   -:  ---------------------------------------- sha1dc-accel: add a block loop for sha1dc's SHA1_CTX
+231:  e43e82cf369ce67ac38b5d526e719ddcd04ed187 <   -:  ---------------------------------------- abspath: resolve junctions before missing path components
+232:  358916ea7bc56e2159b4d05bc460df245e7d865c <   -:  ---------------------------------------- sha1dc-accel: vectorize the unavoidable-bitconditions check
+233:  4d701c0103de94210c26f630561d06bb6bfe4e18 <   -:  ---------------------------------------- mingw: index phantom symlinks with cbtree
+234:  3a60953f433eb3b3fa8c750a5aa9b3d1217e5604 <   -:  ---------------------------------------- sha1dc-accel: compress with SHA-NI on x86-64
+235:  9c8331ffd68ad600a6aa4602caea02d41afe6495 <   -:  ---------------------------------------- mingw: reuse known directory prefixes for phantom symlinks
+236:  32bd6848e3a37d0cf515fa0134408f4307a4ce43 <   -:  ---------------------------------------- sha1dc-accel: compress with the ARMv8 SHA-1 instructions
+237:  20d04cae3039644841e2bac70c714a4c8a0a043b <   -:  ---------------------------------------- compat/poll: load user32 only when poll() runs
+238:  74904493c84e1a7333ff555281305ad7ca8b3830 <   -:  ---------------------------------------- sha1dc-accel: bring SHA-NI performance closer to Rust
+239:  2fa572137bebf66bf3382fc1ea5ebedba51013c9 <   -:  ---------------------------------------- libgitcore: add `sha1dc` as an optional feature
+240:  eb8e312a79d64ca948360c8650c249495abd900b <   -:  ---------------------------------------- mingw: reduce stack usage during process-tree cleanup
+241:  de1979fcbfe6a2c459e0f1b71efa704d94ce1aa7 <   -:  ---------------------------------------- sha1dc: allow selecting the C backend without rebuilding
+242:  71729fa53016cab37874c3c1960026e3c9e77684 <   -:  ---------------------------------------- mingw: avoid terminating unrelated processes during cleanup
+243:  41d1f7222218ad2d115ec74764039ade760dfbf6 <   -:  ---------------------------------------- run-command: avoid NULL dereference for missing Windows shell
+244:  c204ec6b3b8ac6fb00fc71b94be2e16186feb938 <   -:  ---------------------------------------- pthread: provide `pthread_once()` shims for Windows and for NO_PTHREADS
+245:  c8c94fffa47f2e87027ade4cf2067bfcca8dcbea <   -:  ---------------------------------------- sha1dc: make `sha1dc_init()` thread-safe
+246:  26d0505cbb5994ffbb64aaf5c41b0e6f02599b34 <   -:  ---------------------------------------- sha1dc: avoid boxing the Rust hasher
+247:  3e86768e3f4735646067fca5dc8e52617b37f647 <   -:  ---------------------------------------- sha1dc: keep original C as default with runtime alternatives
+248:  77d143a67d2e60125ba0e3465181c7d0d6f15575 <   -:  ---------------------------------------- ci: exercise Rust SHA1DC in Windows artifact tests
+249:  16ffed541e3e205d2c3f924a9b73b0fbd8ec2620 <   -:  ---------------------------------------- mingw: do not clear the read-only attribute in utime() unless needed
+250:  c068fb2ed653753df124cc998e55e08be6353010 <   -:  ---------------------------------------- zlib: clamp `total_in`/`total_out` _bit-wise_ to uLong
+251:  697cc48d5de723d7fdf69b8860c0ec13eb7cb355 <   -:  ---------------------------------------- archive: preserve large file sizes on LLP64 platforms
+252:  1b5163e2014570bc19751814cc637c2d9f47a65c <   -:  ---------------------------------------- archive-zip: checksum large buffers in full
+253:  499c81798f38e789df7e3458526691f980758e5d <   -:  ---------------------------------------- t3706: cover large-file archive regressions
+254:  c8bc54c89ae6b53382dcb5c7d38660fed5e2e27b <   -:  ---------------------------------------- t3706: reduce disk usage
+255:  aecc1378c43391437877011a91ce9f2cff7307f5 <   -:  ---------------------------------------- mingw: use the full buffer when reading reparse points
+256:  9aca87e8252ca731657f50984a32dc23520050be <   -:  ---------------------------------------- archive-zip: honor the ZIP64 size sentinel
+257:  e7552f82f968c52d65c65663aaa0fdfd5ec7b6e5 <   -:  ---------------------------------------- compat/mingw: preserve rename retries for files held open
+  -:  ---------------------------------------- >   1:  c8b86ce2a54bf6ec588210f79a324798e79be100 describe: count the distance correctly when commit dates are skewed
+  -:  ---------------------------------------- >   2:  157ba28a03d33b32711aee7fc8e4f69947f65b97 submodule: respect worktree config when updating core.worktree
+  -:  ---------------------------------------- >   3:  04a85fd290feb90436d966fbfc1e24906074f6f7 doc: config/http: wrap config variable headers in backticks
+  -:  ---------------------------------------- >   4:  01888b7738e88c010e453e50c2c9d8e9bccf60b5 grep: use memchr() to find the end of a line
+  -:  ---------------------------------------- >   5:  ac21677523d8e3f75322278e2ce08dadd459e17b http: log retryable HTTP status code in trace2
+  -:  ---------------------------------------- >   6:  62582b3a170dedbff5fb4c8f725aadd0941e22ad http: add http.maxTotalRetryTime config option
+  -:  ---------------------------------------- >   7:  5dfbd086467e8cfca494345f0e68848ad0f81908 fetch: do not apply --refmap to a refspec with a destination
+  -:  ---------------------------------------- >   8:  b8e47ad6769f5efd46e19dcec158cd574d31e9a0 fetch: let --refmap apply to configured refspecs
+  -:  ---------------------------------------- >   9:  927bcb2d357a53f25746d04b35090718b388a4af fetch: add remote.<name>.fetchRefmap
+  -:  ---------------------------------------- >  10:  af3bf3bb2e5cb7af19230fb5ab8ed307fd5ba3bb fetch: extract collect_upstream_from_remote() helper
+  -:  ---------------------------------------- >  11:  f785f68805c5b2cf4c3e835d93fd1f6fe35a6101 fetch: add remote.<name>.fetchUpstreams
+  -:  ---------------------------------------- >  12:  62b5be561bbc79647330e8097ed1b22b00b9c7c1 remote: add "git remote add --limited-fetch"
+  -:  ---------------------------------------- >  13:  62bd1541469816f493caa200cfef3ee6b4e480ea remote: default to --limited-fetch in a shallow repository
+  -:  ---------------------------------------- >  14:  d24ee09357d4f6e2468cd11f80f70d878b3f6b9c status: count push divergence outside the upstream
+  -:  ---------------------------------------- >  15:  4a33c9b2624a16a98bcb21e13edac97bac79d825 status: say when the push branch was rebased cleanly
+  -:  ---------------------------------------- >  16:  308380b8adf10807ababd0c9ec776957af80b65e status: suggest a force push after a clean rebase
+  -:  ---------------------------------------- >  17:  96ccfb9671adb3c6b1c6763921807214d32981f4 push: do not take a push of another branch for the current one
+  -:  ---------------------------------------- >  18:  c8213e4a2036f396c56f8552c2850582274bb154 push: name the branch to pull from when it is not the upstream
+  -:  ---------------------------------------- >  19:  15a3e49561a2e691ad3a8897c21ff2e011527304 push: offer a force push after rewriting pushed commits
+  -:  ---------------------------------------- >  20:  392faabf7cef26cf3ff4f4a1cc63c48dc6530b6e push: suggest a force push after a clean rebase
+  -:  ---------------------------------------- >  21:  c02e80109c4d94ed008f1e0af4552bf9becf3792 fsmonitor: remove the right reverse entry of a watch on Linux
+  -:  ---------------------------------------- >  22:  d80bb0f56ff0c2b7ddf3c1c549fdf5bb2204d70f fsmonitor: keep watch paths below a renamed directory up to date
+  -:  ---------------------------------------- >  23:  163029322369bef170daf9aa6adac812abed94c8 fsmonitor: watch directories moved into the worktree on Linux
+  -:  ---------------------------------------- >  24:  a0b9cefe57396a24085c4b56b0129b057c373612 fsmonitor: stop when a renamed directory cannot be watched on Linux
+  -:  ---------------------------------------- >  25:  aa76ed6000490ff20b880fa22d272c40f8357134 fsmonitor: remember the watch of a pending rename on Linux
+  -:  ---------------------------------------- >  26:  e9d4bf73f935f14b9af1ce0e0c513f53f7522337 gitignore: rewrite wildcard description
+  -:  ---------------------------------------- >  27:  7b04326a88cc0561267e2a2413ea01e6c7398c86 ls-files: use the advice API for --error-unmatch
+  -:  ---------------------------------------- >  28:  7ea71d6dabdef2abc759191b55366d164686b42b ls-files: tailor --error-unmatch diagnostics to the listing
+  -:  ---------------------------------------- >  29:  78de9311f1b172809126084ca7be0120b21c745e pack-objects: reset kept-pack cache for cruft walk
+  -:  ---------------------------------------- >  30:  745f8f567d0923ed375eebe92400e197ed8ad244 pack-objects: add --ignore-pack-keep-from
+  -:  ---------------------------------------- >  31:  9120fa58c8693229c43ec991a3fec3bd670275ee repack: tell pack-objects which packs it may delete
+  -:  ---------------------------------------- >  32:  d7bdb14b501618e6b5ebeee7e81c9efbcea59cbc t/lib-submodule-update.sh: use test_path_is_* helpers
+  -:  ---------------------------------------- >  33:  085435e8dd67466fe0d6600360e489fbcebc5d9b ###
+  -:  ---------------------------------------- >  34:  d95876ddef38bd2e60d0435da1883df5a8d162ed ### match next
+  -:  ---------------------------------------- >  35:  b1f74b04db98250779a128f6c5d76f450e89061e ###
