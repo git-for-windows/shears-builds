@@ -642,13 +642,6 @@ int submodule_path_match(struct index_state *istate,
 int report_path_error(const char *ps_matched,
 		      const struct pathspec *pathspec)
 {
-	return report_path_error_fmt(ps_matched, pathspec,
-				     _("pathspec '%s' did not match any file(s) known to git"));
-}
-
-int report_path_error_fmt(const char *ps_matched,
-			  const struct pathspec *pathspec, const char *fmt)
-{
 	/*
 	 * Make sure all pathspec matched; otherwise it is an error.
 	 */
@@ -679,7 +672,8 @@ int report_path_error_fmt(const char *ps_matched,
 		if (found_dup)
 			continue;
 
-		error(fmt, pathspec->items[num].original);
+		error(_("pathspec '%s' did not match any file(s) known to git"),
+		      pathspec->items[num].original);
 		errors++;
 	}
 	return errors;
@@ -1244,7 +1238,7 @@ static int add_patterns(const char *fname, const char *base, int baselen,
 			return 0;
 		}
 		buf = xmallocz(size);
-		if (read_in_full_or_error(fd, buf, size) < 0) {
+		if (read_in_full(fd, buf, size) != size) {
 			free(buf);
 			close(fd);
 			return -1;
@@ -1303,8 +1297,7 @@ int add_patterns_from_buffer(char *buf, size_t size,
 			if (entry != buf + i && entry[0] != '#') {
 				buf[i - (i && buf[i-1] == '\r')] = 0;
 				trim_trailing_spaces(entry);
-				if (*entry)
-					add_pattern(entry, base, baselen, pl, lineno);
+				add_pattern(entry, base, baselen, pl, lineno);
 			}
 			lineno++;
 			entry = buf + i + 1;
@@ -3484,14 +3477,12 @@ static int remove_dir_recurse(struct strbuf *path, int flag, int *kept_up)
 		return 0;
 	}
 
-#ifdef is_mount_point
 	if (is_mount_point(path)) {
 		/* Do not descend and nuke a mount point or junction. */
 		if (kept_up)
 			*kept_up = 1;
 		return 0;
 	}
-#endif
 
 	flag &= ~REMOVE_DIR_KEEP_TOPLEVEL;
 	dir = opendir(path->buf);

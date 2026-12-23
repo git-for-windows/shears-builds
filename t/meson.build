@@ -32,7 +32,6 @@ clar_test_suites = [
   'unit-tests/u-utf8-ansi.c',
   'unit-tests/u-utf8-width.c',
   'unit-tests/u-win32-process.c',
-  'unit-tests/u-wrapper.c',
 ]
 
 clar_sources = [
@@ -80,8 +79,7 @@ clar_unit_tests = executable('unit-tests',
   ),
   dependencies: [libgit_commonmain],
 )
-
-test_dependencies += clar_unit_tests
+test('unit-tests', clar_unit_tests, kwargs: test_kwargs)
 
 subdir('helper')
 
@@ -97,7 +95,6 @@ integration_tests = [
   't0008-ignores.sh',
   't0009-git-dir-validation.sh',
   't0010-racy-git.sh',
-  't0011-unit-tests.sh',
   't0012-help.sh',
   't0013-sha1dc.sh',
   't0014-alias.sh',
@@ -116,7 +113,6 @@ integration_tests = [
   't0029-core-unsetenvvars.sh',
   't0030-stripspace.sh',
   't0031-lockfile-pid.sh',
-  't0032-index-lock-timeout.sh',
   't0033-safe-directory.sh',
   't0034-root-safe-directory.sh',
   't0035-safe-bare-repository.sh',
@@ -137,7 +133,6 @@ integration_tests = [
   't0071-sort.sh',
   't0080-unit-test-output.sh',
   't0081-find-pack.sh',
-  't0082-test-chmtime.sh',
   't0090-cache-tree.sh',
   't0091-bugreport.sh',
   't0092-diagnose.sh',
@@ -661,10 +656,6 @@ integration_tests = [
   't5334-incremental-multi-pack-index.sh',
   't5335-compact-multi-pack-index.sh',
   't5351-unpack-large-objects.sh',
-  't5380-objects-pack.sh',
-  't5381-objects-unpack.sh',
-  't5382-objects-optimize.sh',
-  't5383-objects-verify.sh',
   't5400-send-pack.sh',
   't5401-update-hooks.sh',
   't5402-post-merge-hook.sh',
@@ -755,7 +746,6 @@ integration_tests = [
   't5582-fetch-negative-refspec.sh',
   't5583-push-branches.sh',
   't5584-http-429-retry.sh',
-  't5586-fetch-refmap.sh',
   't5600-clone-fail-cleanup.sh',
   't5601-clone.sh',
   't5602-clone-remote-exec.sh',
@@ -785,7 +775,6 @@ integration_tests = [
   't5704-protocol-violations.sh',
   't5705-session-id-in-capabilities.sh',
   't5710-promisor-remote-capability.sh',
-  't5711-promisor-remote-capability-http.sh',
   't5730-protocol-v2-bundle-uri-file.sh',
   't5731-protocol-v2-bundle-uri-git.sh',
   't5732-protocol-v2-bundle-uri-http.sh',
@@ -1180,6 +1169,7 @@ benchmarks = [
   'perf/p0071-sort.sh',
   'perf/p0090-cache-tree.sh',
   'perf/p0100-globbing.sh',
+  'perf/p0213-trace2-ancestry.sh',
   'perf/p1006-cat-file.sh',
   'perf/p1400-update-ref.sh',
   'perf/p1450-fsck.sh',

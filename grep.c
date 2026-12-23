@@ -866,16 +866,15 @@ void free_grep_patterns(struct grep_opt *opt)
 		free_pattern_expr(opt->pattern_expression);
 }
 
-static const char *end_of_line(const char *cp, unsigned long *left)
+static const char *end_of_line(const char *cp, size_t *left)
 {
-	unsigned long l = *left;
-	const char *nl = memchr(cp, '\n', l);
-	if (nl) {
-		*left = l - (nl - cp);
-		return nl;
+	size_t l = *left;
+	while (l && *cp != '\n') {
+		l--;
+		cp++;
 	}
-	*left = 0;
-	return cp + l;
+	*left = l;
+	return cp;
 }
 
 static int word_char(char ch)
@@ -1457,7 +1456,7 @@ static int should_lookahead(struct grep_opt *opt)
 }
 
 static int look_ahead(struct grep_opt *opt,
-		      unsigned long *left_p,
+		      size_t *left_p,
 		      unsigned *lno_p,
 		      const char **bol_p)
 {
@@ -1570,7 +1569,7 @@ static int grep_source_1(struct grep_opt *opt, struct grep_source *gs, int colle
 {
 	const char *bol;
 	const char *peek_bol = NULL;
-	unsigned long left;
+	size_t left;
 	unsigned lno = 1;
 	unsigned last_hit = 0;
 	int binary_match_only = 0;
@@ -1740,7 +1739,7 @@ static int grep_source_1(struct grep_opt *opt, struct grep_source *gs, int colle
 			goto next_line;
 		}
 		if (show_function && (!peek_bol || peek_bol < bol)) {
-			unsigned long peek_left = left;
+			size_t peek_left = left;
 			const char *peek_eol = eol;
 
 			/*
@@ -1750,12 +1749,7 @@ static int grep_source_1(struct grep_opt *opt, struct grep_source *gs, int colle
 			 */
 			peek_bol = bol;
 			while (is_empty_line(peek_bol, peek_eol)) {
-				peek_bol = peek_eol;
-				if (!peek_left)
-					break;
-				/* Consume the newline left by end_of_line(). */
-				peek_bol++;
-				peek_left--;
+				peek_bol = peek_eol + 1;
 				peek_eol = end_of_line(peek_bol, &peek_left);
 			}
 
@@ -1864,7 +1858,7 @@ int grep_source(struct grep_opt *opt, struct grep_source *gs)
 
 static void grep_source_init_buf(struct grep_source *gs,
 				 const char *buf,
-				 unsigned long size)
+				 size_t size)
 {
 	gs->type = GREP_SOURCE_BUF;
 	gs->name = NULL;
@@ -1875,7 +1869,7 @@ static void grep_source_init_buf(struct grep_source *gs,
 	gs->identifier = NULL;
 }
 
-int grep_buffer(struct grep_opt *opt, const char *buf, unsigned long size)
+int grep_buffer(struct grep_opt *opt, const char *buf, size_t size)
 {
 	struct grep_source gs;
 	int r;
@@ -1941,11 +1935,9 @@ void grep_source_clear_data(struct grep_source *gs)
 static int grep_source_load_oid(struct grep_source *gs)
 {
 	enum object_type type;
-	size_t size_st = 0;
 
 	gs->buf = odb_read_object(gs->repo->objects, gs->identifier,
-				  &type, &size_st);
-	gs->size = cast_size_t_to_ulong(size_st);
+				  &type, &gs->size);
 	if (!gs->buf)
 		return error(_("'%s': unable to read %s"),
 			     gs->name,
@@ -1974,7 +1966,7 @@ static int grep_source_load_file(struct grep_source *gs)
 	if (i < 0)
 		goto err_ret;
 	data = xmallocz(size);
-	if (read_in_full_or_error(i, data, size) < 0) {
+	if (st.st_size != read_in_full(i, data, size)) {
 		error_errno(_("'%s': short read"), filename);
 		close(i);
 		free(data);

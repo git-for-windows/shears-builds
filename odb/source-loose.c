@@ -1,9 +1,7 @@
 #include "git-compat-util.h"
 #include "abspath.h"
 #include "chdir-notify.h"
-#include "dir.h"
 #include "gettext.h"
-#include "git-zlib.h"
 #include "hex.h"
 #include "loose.h"
 #include "object-file.h"
@@ -19,118 +17,6 @@
 #include "strbuf.h"
 #include "tempfile.h"
 #include "write-or-die.h"
-
-const char *odb_loose_path(struct odb_source_loose *loose,
-			   struct strbuf *buf,
-			   const struct object_id *oid)
-{
-	static const char hex[] = "0123456789abcdef";
-
-	strbuf_reset(buf);
-	strbuf_addstr(buf, loose->base.path);
-	strbuf_addch(buf, '/');
-
-	for (size_t i = 0; i < loose->base.odb->repo->hash_algo->rawsz; i++) {
-		unsigned int val = oid->hash[i];
-		strbuf_addch(buf, hex[val >> 4]);
-		strbuf_addch(buf, hex[val & 0xf]);
-		if (!i)
-			strbuf_addch(buf, '/');
-	}
-
-	return buf->buf;
-}
-
-static int for_each_file_in_obj_subdir(unsigned int subdir_nr,
-				       struct strbuf *path,
-				       const struct git_hash_algo *algop,
-				       each_loose_object_fn obj_cb,
-				       each_loose_cruft_fn cruft_cb,
-				       each_loose_subdir_fn subdir_cb,
-				       void *data)
-{
-	size_t origlen, baselen;
-	DIR *dir;
-	struct dirent *de;
-	int r = 0;
-	struct object_id oid;
-
-	if (subdir_nr > 0xff)
-		BUG("invalid loose object subdirectory: %x", subdir_nr);
-
-	origlen = path->len;
-	strbuf_complete(path, '/');
-	strbuf_addf(path, "%02x", subdir_nr);
-
-	dir = opendir(path->buf);
-	if (!dir) {
-		if (errno != ENOENT)
-			r = error_errno(_("unable to open %s"), path->buf);
-		strbuf_setlen(path, origlen);
-		return r;
-	}
-
-	oid.hash[0] = subdir_nr;
-	strbuf_addch(path, '/');
-	baselen = path->len;
-
-	while ((de = readdir_skip_dot_and_dotdot(dir))) {
-		size_t namelen;
-
-		namelen = strlen(de->d_name);
-		strbuf_setlen(path, baselen);
-		strbuf_add(path, de->d_name, namelen);
-		if (namelen == algop->hexsz - 2 &&
-		    !hex_to_bytes(oid.hash + 1, de->d_name,
-				  algop->rawsz - 1, HEX_KIND_OID)) {
-			oid_set_algo(&oid, algop);
-			memset(oid.hash + algop->rawsz, 0,
-			       GIT_MAX_RAWSZ - algop->rawsz);
-			if (obj_cb) {
-				r = obj_cb(&oid, path->buf, data);
-				if (r)
-					break;
-			}
-			continue;
-		}
-
-		if (cruft_cb) {
-			r = cruft_cb(de->d_name, path->buf, data);
-			if (r)
-				break;
-		}
-	}
-	closedir(dir);
-
-	strbuf_setlen(path, baselen - 1);
-	if (!r && subdir_cb)
-		r = subdir_cb(subdir_nr, path->buf, data);
-
-	strbuf_setlen(path, origlen);
-
-	return r;
-}
-
-int for_each_loose_file_in_source(struct odb_source *source,
-				  each_loose_object_fn obj_cb,
-				  each_loose_cruft_fn cruft_cb,
-				  each_loose_subdir_fn subdir_cb,
-				  void *data)
-{
-	struct strbuf buf = STRBUF_INIT;
-	int r;
-
-	strbuf_addstr(&buf, source->path);
-	for (int i = 0; i < 256; i++) {
-		r = for_each_file_in_obj_subdir(i, &buf, source->odb->repo->hash_algo,
-						obj_cb, cruft_cb, subdir_cb, data);
-		if (r)
-			break;
-	}
-
-	strbuf_release(&buf);
-	return r;
-}
 
 static int append_loose_object(const struct object_id *oid,
 			       const char *path UNUSED,
@@ -199,185 +85,6 @@ static int quick_has_loose(struct odb_source_loose *loose,
 			   const struct object_id *oid)
 {
 	return !!oidtree_contains(odb_source_loose_cache(loose, oid), oid);
-}
-
-enum unpack_loose_header_result {
-	ULHR_OK,
-	ULHR_BAD,
-	ULHR_TOO_LONG,
-};
-
-/**
- * unpack_loose_header() initializes the data stream needed to unpack
- * a loose object header.
- *
- * Returns:
- *
- * - ULHR_OK on success
- * - ULHR_BAD on error
- * - ULHR_TOO_LONG if the header was too long
- *
- * It will only parse up to MAX_HEADER_LEN bytes.
- */
-static enum unpack_loose_header_result unpack_loose_header(git_zstream *stream,
-							   unsigned char *map,
-							   size_t mapsize,
-							   void *buffer,
-							   size_t bufsiz)
-{
-	int status;
-
-	/* Get the data stream */
-	memset(stream, 0, sizeof(*stream));
-	stream->next_in = map;
-	stream->avail_in = mapsize;
-	stream->next_out = buffer;
-	stream->avail_out = bufsiz;
-
-	git_inflate_init(stream);
-	obj_read_unlock();
-	status = git_inflate(stream, 0);
-	obj_read_lock();
-	if (status != Z_OK && status != Z_STREAM_END)
-		return ULHR_BAD;
-
-	/*
-	 * Check if entire header is unpacked in the first iteration.
-	 */
-	if (memchr(buffer, '\0', stream->next_out - (unsigned char *)buffer))
-		return ULHR_OK;
-
-	/*
-	 * We have a header longer than MAX_HEADER_LEN.
-	 */
-	return ULHR_TOO_LONG;
-}
-
-static void *unpack_loose_rest(git_zstream *stream,
-			       void *buffer, size_t size,
-			       const struct object_id *oid)
-{
-	size_t hdrlen = strlen(buffer) + 1, bytes, n;
-	unsigned char *buf = xmallocz(size);
-	int status = Z_OK;
-
-	n = stream->total_out - hdrlen;
-	if (n > size)
-		n = size;
-	memcpy(buf, (char *) buffer + hdrlen, n);
-	bytes = n;
-	if (bytes <= size) {
-		/*
-		 * The above condition must be (bytes <= size), not
-		 * (bytes < size).  In other words, even though we
-		 * expect no more output and set avail_out to zero,
-		 * the input zlib stream may have bytes that express
-		 * "this concludes the stream", and we *do* want to
-		 * eat that input.
-		 *
-		 * Otherwise we would not be able to test that we
-		 * consumed all the input to reach the expected size;
-		 * we also want to check that zlib tells us that all
-		 * went well with status == Z_STREAM_END at the end.
-		 */
-		stream->next_out = buf + bytes;
-		stream->avail_out = size - bytes;
-		while (status == Z_OK) {
-			obj_read_unlock();
-			status = git_inflate(stream, Z_FINISH);
-			obj_read_lock();
-		}
-	}
-
-	if (status != Z_STREAM_END) {
-		error(_("corrupt loose object '%s'"), oid_to_hex(oid));
-		FREE_AND_NULL(buf);
-	} else if (stream->total_out != hdrlen + size) {
-		/*
-		 * A short stream would leave the tail of buf[] unwritten;
-		 * a long one can end inside the header buffer, so that
-		 * only "size" bytes were copied and the rest dropped.
-		 */
-		error(_("loose object '%s' has %"PRIuMAX" bytes, "
-			"but its header says %"PRIuMAX),
-		      oid_to_hex(oid), (uintmax_t)(stream->total_out - hdrlen),
-		      (uintmax_t)size);
-		FREE_AND_NULL(buf);
-	} else if (stream->avail_in) {
-		error(_("garbage at end of loose object '%s'"),
-		      oid_to_hex(oid));
-		FREE_AND_NULL(buf);
-	}
-
-	return buf;
-}
-
-/*
- * parse_loose_header() parses the starting "<type> <len>\0" of an
- * object. If it doesn't follow that format -1 is returned. To check
- * the validity of the <type> populate the "typep" in the "struct
- * object_info". It will be OBJ_BAD if the object type is unknown. The
- * parsed <len> can be retrieved via "oi->sizep", and from there
- * passed to unpack_loose_rest().
- *
- * We used to just use "sscanf()", but that's actually way
- * too permissive for what we want to check. So do an anal
- * object header parse by hand.
- */
-static int parse_loose_header(const char *hdr, struct object_info *oi)
-{
-	const char *type_buf = hdr;
-	size_t size;
-	int type, type_len = 0;
-
-	/*
-	 * The type can be of any size but is followed by
-	 * a space.
-	 */
-	for (;;) {
-		char c = *hdr++;
-		if (!c)
-			return -1;
-		if (c == ' ')
-			break;
-		type_len++;
-	}
-
-	type = type_from_string_gently(type_buf, type_len, 1);
-	if (oi->typep)
-		*oi->typep = type;
-
-	/*
-	 * The length must follow immediately, and be in canonical
-	 * decimal format (ie "010" is not valid).
-	 */
-	size = *hdr++ - '0';
-	if (size > 9)
-		return -1;
-	if (size) {
-		for (;;) {
-			unsigned long c = *hdr - '0';
-			if (c > 9)
-				break;
-			hdr++;
-			size = st_add(st_mult(size, 10), c);
-		}
-	}
-
-	if (oi->sizep)
-		*oi->sizep = size;
-
-	/*
-	 * The length must be followed by a zero byte
-	 */
-	if (*hdr)
-		return -1;
-
-	/*
-	 * The format is valid, but the type may still be bogus. The
-	 * Caller needs to check its oi->typep.
-	 */
-	return 0;
 }
 
 static int read_object_info_from_path(struct odb_source_loose *loose,
@@ -564,38 +271,32 @@ static int open_loose_object(struct odb_source_loose *loose,
 	return -1;
 }
 
-/*
- * Map and close the given loose object fd. The path argument is used for
- * error reporting.
- */
-static void *map_fd(int fd, const char *path, size_t *size)
+static void *odb_source_loose_map_object(struct odb_source_loose *loose,
+					 const struct object_id *oid,
+					 size_t *size)
 {
+	const char *p;
+	int fd = open_loose_object(loose, oid, &p);
 	void *map = NULL;
 	struct stat st;
+
+	if (fd < 0)
+		return NULL;
 
 	if (!fstat(fd, &st)) {
 		*size = xsize_t(st.st_size);
 		if (!*size) {
 			/* mmap() is forbidden on empty files */
-			error(_("object file %s is empty"), path);
-			close(fd);
-			return NULL;
+			error(_("object file %s is empty"), p);
+			goto out;
 		}
+
 		map = xmmap(NULL, *size, PROT_READ, MAP_PRIVATE, fd, 0);
 	}
+
+out:
 	close(fd);
 	return map;
-}
-
-static void *odb_source_loose_map_object(struct odb_source_loose *loose,
-					 const struct object_id *oid,
-					 unsigned long *size)
-{
-	const char *path;
-	int fd = open_loose_object(loose, oid, &path);
-	if (fd < 0)
-		return NULL;
-	return map_fd(fd, path, size);
 }
 
 struct odb_loose_read_stream {
@@ -611,7 +312,6 @@ struct odb_loose_read_stream {
 	char hdr[32];
 	int hdr_avail;
 	int hdr_used;
-	size_t total_read;
 };
 
 static ssize_t read_istream_loose(struct odb_stream *_st, char *buf, size_t sz)
@@ -649,15 +349,6 @@ static ssize_t read_istream_loose(struct odb_stream *_st, char *buf, size_t sz)
 
 		if (status == Z_STREAM_END) {
 			git_inflate_end(&st->z);
-			/*
-			 * The object must be exactly as large as its
-			 * header claims; like the other errors below,
-			 * this is reported by our caller.
-			 */
-			if (st->total_read + total_read != st->base.size) {
-				st->z_state = ODB_LOOSE_READ_STREAM_ERROR;
-				return -1;
-			}
 			st->z_state = ODB_LOOSE_READ_STREAM_DONE;
 			break;
 		}
@@ -667,7 +358,6 @@ static ssize_t read_istream_loose(struct odb_stream *_st, char *buf, size_t sz)
 			return -1;
 		}
 	}
-	st->total_read += total_read;
 	return total_read;
 }
 
@@ -1153,75 +843,6 @@ static int write_loose_object(struct odb_source_loose *loose,
 	return 0;
 }
 
-static int write_one_object(struct odb_source_loose *loose,
-			    const struct object_id *oid,
-			    const struct object_id *compat_oid)
-{
-	char *path = xstrfmt("%s/loose-object-idx", loose->base.path);
-	int ret = loose_object_map_append(loose->base.odb->repo, path,
-					  oid, compat_oid);
-
-	free(path);
-	return ret;
-}
-
-static int loose_add_oid_map(struct odb_source_loose *loose,
-			     const struct object_id *oid,
-			     const struct object_id *compat_oid,
-			     enum odb_write_oid_map_flags flags)
-{
-	/* The map is only allocated when a compatibility algorithm is in use. */
-	if (!loose->map)
-		return 0;
-
-	if (!loose_object_map_add(loose->map, oid, compat_oid))
-		return 0;
-
-	if (loose->cache)
-		oidtree_insert(loose->cache, compat_oid, NULL);
-
-	if (!(flags & ODB_WRITE_OID_MAP_WRITE))
-		return 0;
-
-	return write_one_object(loose, oid, compat_oid);
-}
-
-static inline int should_use_loose_object_map(struct repository *repo)
-{
-	return repo->compat_hash_algo && repo->gitdir;
-}
-
-static int loose_load_oid_map(struct odb_source_loose *loose)
-{
-	struct repository *repo = loose->base.odb->repo;
-	char *path;
-	int ret;
-
-	if (!should_use_loose_object_map(repo))
-		return 0;
-
-	if (!loose->map)
-		loose_object_map_init(&loose->map, repo->hash_algo,
-				      repo->compat_hash_algo);
-	if (!loose->cache) {
-		ALLOC_ARRAY(loose->cache, 1);
-		oidtree_init(loose->cache);
-	}
-
-	loose_add_oid_map(loose, repo->hash_algo->empty_tree,
-			  repo->compat_hash_algo->empty_tree, 0);
-	loose_add_oid_map(loose, repo->hash_algo->empty_blob,
-			  repo->compat_hash_algo->empty_blob, 0);
-	loose_add_oid_map(loose, repo->hash_algo->null_oid,
-			  repo->compat_hash_algo->null_oid, 0);
-
-	path = xstrfmt("%s/loose-object-idx", loose->base.path);
-	ret = loose_object_map_read(loose->map, path, loose->cache);
-
-	free(path);
-	return ret;
-}
-
 static int odb_source_loose_write_object(struct odb_source *source,
 					 const void *buf, size_t len,
 					 enum object_type type,
@@ -1240,8 +861,7 @@ static int odb_source_loose_write_object(struct odb_source *source,
 		return -1;
 
 	if (compat_oid)
-		return loose_add_oid_map(loose, oid, compat_oid,
-					 ODB_WRITE_OID_MAP_WRITE);
+		return repo_add_loose_object_map(loose, oid, compat_oid);
 
 	return 0;
 }
@@ -1365,8 +985,7 @@ static int odb_source_loose_write_object_stream(struct odb_source *source,
 	loose_cache_mark_seen(loose, oid);
 
 	if (compat)
-		err = loose_add_oid_map(loose, oid, &compat_oid,
-					ODB_WRITE_OID_MAP_WRITE);
+		err = repo_add_loose_object_map(loose, oid, &compat_oid);
 
 cleanup:
 	strbuf_release(&tmp_file);
@@ -1414,36 +1033,6 @@ static void odb_source_loose_reparent(const char *old_cwd,
 	loose->base.path = path;
 }
 
-static int odb_source_loose_read_oid_map(struct odb_source *source,
-					 const struct object_id *src,
-					 const struct git_hash_algo *to,
-					 struct object_id *dest,
-					 enum odb_read_oid_map_flags flags)
-{
-	struct odb_source_loose *loose = odb_source_loose_downcast(source);
-	/*
-	 * We may have loaded the object map at repo initialization but
-	 * another process (perhaps upstream of a pipe from us) may have
-	 * written a new object into the map.  If the object is missing,
-	 * let's reload the map to see if the object has appeared.
-	 */
-	if (flags & ODB_READ_OID_MAP_RELOAD)
-		loose_load_oid_map(loose);
-	if (!loose->map)
-		return -1;
-	return loose_object_map_lookup(loose->map, src, to, dest);
-}
-
-static int odb_source_loose_write_oid_map(struct odb_source *source,
-					  const struct object_id *oid,
-					  const struct object_id *compat_oid,
-					  enum odb_write_oid_map_flags flags)
-{
-	struct odb_source_loose *loose = odb_source_loose_downcast(source);
-
-	return loose_add_oid_map(loose, oid, compat_oid, flags);
-}
-
 static void odb_source_loose_free(struct odb_source *source)
 {
 	struct odb_source_loose *loose = odb_source_loose_downcast(source);
@@ -1452,141 +1041,6 @@ static void odb_source_loose_free(struct odb_source *source)
 	chdir_notify_unregister(odb_source_loose_reparent, loose);
 	odb_source_release(&loose->base);
 	free(loose);
-}
-
-static int check_stream_oid(git_zstream *stream,
-			    const char *hdr,
-			    size_t size,
-			    const char *path,
-			    const struct object_id *expected_oid,
-			    const struct git_hash_algo *algop)
-{
-	struct git_hash_ctx c;
-	struct object_id real_oid;
-	unsigned char buf[4096];
-	size_t total_read;
-	int status = Z_OK;
-
-	git_hash_init(&c, algop);
-	git_hash_update(&c, hdr, stream->total_out);
-
-	/*
-	 * We already read some bytes into hdr, but the ones up to the NUL
-	 * do not count against the object's content size.
-	 */
-	total_read = stream->total_out - strlen(hdr) - 1;
-
-	/*
-	 * This size comparison must be "<=" to read the final zlib packets;
-	 * see the comment in unpack_loose_rest for details.
-	 */
-	while (total_read <= size &&
-	       (status == Z_OK ||
-		(status == Z_BUF_ERROR && !stream->avail_out))) {
-		stream->next_out = buf;
-		stream->avail_out = sizeof(buf);
-		if (size - total_read < stream->avail_out)
-			stream->avail_out = size - total_read;
-		status = git_inflate(stream, Z_FINISH);
-		git_hash_update(&c, buf, stream->next_out - buf);
-		total_read += stream->next_out - buf;
-	}
-
-	if (status != Z_STREAM_END) {
-		error(_("corrupt loose object '%s'"), oid_to_hex(expected_oid));
-		git_hash_discard(&c);
-		return -1;
-	}
-	if (stream->avail_in) {
-		error(_("garbage at end of loose object '%s'"),
-		      oid_to_hex(expected_oid));
-		git_hash_discard(&c);
-		return -1;
-	}
-
-	git_hash_final_oid(&real_oid, &c);
-	if (!oideq(expected_oid, &real_oid)) {
-		error(_("hash mismatch for %s (expected %s)"), path,
-		      oid_to_hex(expected_oid));
-		return -1;
-	}
-
-	return 0;
-}
-
-/*
- * Open the loose object at path, check its hash, and return the contents,
- * use the "oi" argument to assert things about the object, or e.g. populate its
- * type, and size. If the object is a blob, then "contents" may return NULL,
- * to allow streaming of large blobs.
- *
- * Returns 0 on success, negative on error (details may be written to stderr).
- */
-static int read_loose_object(struct repository *repo,
-			     const char *path,
-			     const struct object_id *expected_oid,
-			     struct object_id *real_oid,
-			     void **contents,
-			     struct object_info *oi)
-{
-	int ret = -1;
-	int fd;
-	void *map = NULL;
-	size_t mapsize;
-	git_zstream stream;
-	char hdr[MAX_HEADER_LEN];
-	size_t *size = oi->sizep;
-
-	fd = git_open(path);
-	if (fd >= 0)
-		map = map_fd(fd, path, &mapsize);
-	if (!map) {
-		error_errno(_("unable to mmap %s"), path);
-		goto out;
-	}
-
-	if (unpack_loose_header(&stream, map, mapsize, hdr, sizeof(hdr)) != ULHR_OK) {
-		error(_("unable to unpack header of %s"), path);
-		goto out_inflate;
-	}
-
-	if (parse_loose_header(hdr, oi) < 0) {
-		error(_("unable to parse header of %s"), path);
-		goto out_inflate;
-	}
-
-	if (*oi->typep < 0) {
-		error(_("unable to parse type from header '%s' of %s"),
-		      hdr, path);
-		goto out_inflate;
-	}
-
-	if (*oi->typep == OBJ_BLOB &&
-	    *size > repo_settings_get_big_file_threshold(repo)) {
-		if (check_stream_oid(&stream, hdr, *size, path, expected_oid,
-				     repo->hash_algo) < 0)
-			goto out_inflate;
-	} else {
-		*contents = unpack_loose_rest(&stream, hdr, *size, expected_oid);
-		if (!*contents) {
-			error(_("unable to unpack contents of %s"), path);
-			goto out_inflate;
-		}
-		hash_object_file(repo->hash_algo,
-				 *contents, *size,
-				 *oi->typep, real_oid);
-		if (!oideq(expected_oid, real_oid))
-			goto out_inflate;
-	}
-
-	ret = 0; /* everything checks out */
-
-out_inflate:
-	git_inflate_end(&stream);
-out:
-	if (map)
-		munmap(map, mapsize);
-	return ret;
 }
 
 struct fsck_loose_data {
@@ -1700,13 +1154,11 @@ struct odb_source_loose *odb_source_loose_new(struct object_database *odb,
 	loose->base.write_object = odb_source_loose_write_object;
 	loose->base.write_object_stream = odb_source_loose_write_object_stream;
 	loose->base.begin_transaction = odb_source_loose_begin_transaction;
-	loose->base.read_oid_map = odb_source_loose_read_oid_map;
-	loose->base.write_oid_map = odb_source_loose_write_oid_map;
 
 	if (!is_absolute_path(loose->base.path))
 		chdir_notify_register(odb_source_loose_reparent, loose);
 
-	loose_load_oid_map(loose);
+	loose_object_map_load(loose);
 
 	return loose;
 }

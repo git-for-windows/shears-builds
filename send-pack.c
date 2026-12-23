@@ -69,11 +69,12 @@ static int pack_objects(struct repository *r,
 
 	trace2_region_enter("send_pack", "pack_objects", r);
 
-	opts.flags = args->pack_flags;
+	opts.thin = args->use_thin_pack;
+	opts.ofs_delta = args->use_ofs_delta;
 	if (args->progress)
 		opts.progress = ODB_GENERATE_PACK_PROGRESS_VERBOSE;
-	if (is_repository_shallow(r))
-		opts.flags |= ODB_GENERATE_PACK_SHALLOW;
+	opts.shallow = is_repository_shallow(r);
+	opts.disable_bitmaps = args->disable_bitmaps;
 
 	/*
 	 * The pack is either written directly to the remote's descriptor, or,
@@ -288,7 +289,6 @@ static int check_to_send_update(const struct ref *ref, const struct send_pack_ar
 	case REF_STATUS_REJECT_NEEDS_FORCE:
 	case REF_STATUS_REJECT_STALE:
 	case REF_STATUS_REJECT_REMOTE_UPDATED:
-	case REF_STATUS_REJECT_UNVERIFIABLE:
 	case REF_STATUS_REJECT_NODELETE:
 		return CHECK_REF_STATUS_REJECTED;
 	case REF_STATUS_UPTODATE:
@@ -524,9 +524,8 @@ int send_pack(struct repository *r,
 		trace2_region_leave("send_pack", "push_negotiate", r);
 	}
 
-	if (!repo_config_get_bool(r, "push.usebitmaps", &use_bitmaps) &&
-	    !use_bitmaps)
-		args->pack_flags |= ODB_GENERATE_PACK_DISABLE_BITMAPS;
+	if (!repo_config_get_bool(r, "push.usebitmaps", &use_bitmaps))
+		args->disable_bitmaps = !use_bitmaps;
 
 	repo_config_get_bool(r, "transfer.advertisesid", &advertise_sid);
 
@@ -538,7 +537,7 @@ int send_pack(struct repository *r,
 	if (server_supports("delete-refs"))
 		allow_deleting_refs = 1;
 	if (server_supports("ofs-delta"))
-		args->pack_flags |= ODB_GENERATE_PACK_OFS_DELTA;
+		args->use_ofs_delta = 1;
 	use_sideband = use_sideband && server_supports("side-band-64k");
 	if (server_supports("quiet"))
 		quiet_supported = 1;
@@ -547,7 +546,7 @@ int send_pack(struct repository *r,
 	if (!server_supports("session-id"))
 		advertise_sid = 0;
 	if (server_supports("no-thin"))
-		args->pack_flags &= ~ODB_GENERATE_PACK_THIN;
+		args->use_thin_pack = 0;
 	if (server_supports("atomic"))
 		atomic_supported = 1;
 	if (server_supports("push-options"))
