@@ -642,13 +642,6 @@ int submodule_path_match(struct index_state *istate,
 int report_path_error(const char *ps_matched,
 		      const struct pathspec *pathspec)
 {
-	return report_path_error_fmt(ps_matched, pathspec,
-				     _("pathspec '%s' did not match any file(s) known to git"));
-}
-
-int report_path_error_fmt(const char *ps_matched,
-			  const struct pathspec *pathspec, const char *fmt)
-{
 	/*
 	 * Make sure all pathspec matched; otherwise it is an error.
 	 */
@@ -679,7 +672,8 @@ int report_path_error_fmt(const char *ps_matched,
 		if (found_dup)
 			continue;
 
-		error(fmt, pathspec->items[num].original);
+		error(_("pathspec '%s' did not match any file(s) known to git"),
+		      pathspec->items[num].original);
 		errors++;
 	}
 	return errors;
@@ -1167,64 +1161,16 @@ static int add_patterns(const char *fname, const char *base, int baselen,
 	size_t size = 0;
 	char *buf;
 
-	/*
-	 * A performance optimization for status.
-	 *
-	 * During a status scan, git looks in each directory for a .gitignore
-	 * file before scanning the directory.  Since .gitignore files are not
-	 * that common, we can waste a lot of time looking for files that are
-	 * not there.  Fortunately, the fscache already knows if the directory
-	 * contains a .gitignore file, since it has already read the directory
-	 * and it already has the stat-data.
-	 *
-	 * If the fscache is enabled, use the fscache-lstat() interlude to see
-	 * if the file exists (in the fscache hash maps) before trying to open()
-	 * it.
-	 *
-	 * This causes problem when the .gitignore file is a symlink, because
-	 * we call lstat() rather than stat() on the symlnk and the resulting
-	 * stat-data is for the symlink itself rather than the target file.
-	 * We CANNOT use stat() here because the fscache DOES NOT install an
-	 * interlude for stat() and mingw_stat() always calls "open-fstat-close"
-	 * on the file and defeats the purpose of the optimization here.  Since
-	 * symlinks are even more rare than .gitignore files, we force a fstat()
-	 * after our open() to get stat-data for the target file.
-	 *
-	 * Since `clang`'s `-Wunreachable-code` mode is clever, it would figure
-	 * out that on non-Windows platforms, this `lstat()` is unreachable.
-	 * We do want to keep the conditional block for the sake of Windows,
-	 * though, so let's use the `NOT_CONSTANT()` trick to suppress that error.
-	 */
-	if (NOT_CONSTANT(is_fscache_enabled(fname))) {
-		if (lstat(fname, &st) < 0) {
-			fd = -1;
-		} else {
-			fd = open(fname, O_RDONLY);
-			if (fd < 0)
-				warn_on_fopen_errors(fname);
-			else if (S_ISLNK(st.st_mode) && fstat(fd, &st) < 0) {
-				warn_on_fopen_errors(fname);
-				close(fd);
-				fd = -1;
-			}
-		}
-	} else {
-		if (flags & PATTERN_NOFOLLOW)
-			fd = open_nofollow(fname, O_RDONLY);
+	if (flags & PATTERN_NOFOLLOW)
+		fd = open_nofollow(fname, O_RDONLY);
+	else
+		fd = open(fname, O_RDONLY);
+
+	if (fd < 0 || fstat(fd, &st) < 0) {
+		if (fd < 0)
+			warn_on_fopen_errors(fname);
 		else
-			fd = open(fname, O_RDONLY);
-
-		if (fd < 0 || fstat(fd, &st) < 0) {
-			if (fd < 0)
-				warn_on_fopen_errors(fname);
-			else {
-				close(fd);
-				fd = -1;
-			}
-		}
-	}
-
-	if (fd < 0) {
+			close(fd);
 		if (!istate)
 			return -1;
 		r = read_skip_worktree_file_from_index(istate, fname,
@@ -1244,7 +1190,7 @@ static int add_patterns(const char *fname, const char *base, int baselen,
 			return 0;
 		}
 		buf = xmallocz(size);
-		if (read_in_full_or_error(fd, buf, size) < 0) {
+		if (read_in_full(fd, buf, size) != size) {
 			free(buf);
 			close(fd);
 			return -1;
@@ -1303,8 +1249,7 @@ int add_patterns_from_buffer(char *buf, size_t size,
 			if (entry != buf + i && entry[0] != '#') {
 				buf[i - (i && buf[i-1] == '\r')] = 0;
 				trim_trailing_spaces(entry);
-				if (*entry)
-					add_pattern(entry, base, baselen, pl, lineno);
+				add_pattern(entry, base, baselen, pl, lineno);
 			}
 			lineno++;
 			entry = buf + i + 1;
@@ -3483,15 +3428,6 @@ static int remove_dir_recurse(struct strbuf *path, int flag, int *kept_up)
 			*kept_up = 1;
 		return 0;
 	}
-
-#ifdef is_mount_point
-	if (is_mount_point(path)) {
-		/* Do not descend and nuke a mount point or junction. */
-		if (kept_up)
-			*kept_up = 1;
-		return 0;
-	}
-#endif
 
 	flag &= ~REMOVE_DIR_KEEP_TOPLEVEL;
 	dir = opendir(path->buf);

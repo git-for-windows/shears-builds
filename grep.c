@@ -869,13 +869,12 @@ void free_grep_patterns(struct grep_opt *opt)
 static const char *end_of_line(const char *cp, unsigned long *left)
 {
 	unsigned long l = *left;
-	const char *nl = memchr(cp, '\n', l);
-	if (nl) {
-		*left = l - (nl - cp);
-		return nl;
+	while (l && *cp != '\n') {
+		l--;
+		cp++;
 	}
-	*left = 0;
-	return cp + l;
+	*left = l;
+	return cp;
 }
 
 static int word_char(char ch)
@@ -1650,8 +1649,6 @@ static int grep_source_1(struct grep_opt *opt, struct grep_source *gs, int colle
 
 	bol = gs->buf;
 	left = gs->size;
-	if (left && gs->buf[left-1] == '\n')
-		left--;
 	while (left) {
 		const char *eol;
 		int hit;
@@ -1750,12 +1747,7 @@ static int grep_source_1(struct grep_opt *opt, struct grep_source *gs, int colle
 			 */
 			peek_bol = bol;
 			while (is_empty_line(peek_bol, peek_eol)) {
-				peek_bol = peek_eol;
-				if (!peek_left)
-					break;
-				/* Consume the newline left by end_of_line(). */
-				peek_bol++;
-				peek_left--;
+				peek_bol = peek_eol + 1;
 				peek_eol = end_of_line(peek_bol, &peek_left);
 			}
 
@@ -1974,7 +1966,7 @@ static int grep_source_load_file(struct grep_source *gs)
 	if (i < 0)
 		goto err_ret;
 	data = xmallocz(size);
-	if (read_in_full_or_error(i, data, size) < 0) {
+	if (st.st_size != read_in_full(i, data, size)) {
 		error_errno(_("'%s': short read"), filename);
 		close(i);
 		free(data);
